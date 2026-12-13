@@ -1280,3 +1280,28 @@ func TestUnmarshalXMLRawToken(t *testing.T) {
 		t.Fatalf("UnmarshalXML calling RawToken: got error %v, want %v", err, errRawToken)
 	}
 }
+
+type InnerAttr struct {
+	Data int `xml:"inner>answer,attr"`
+}
+
+const InnerAttrXML = `
+<outer>
+<inner answer="42" />
+</outer>
+`
+
+// golang.org/issues/3688
+func TestInnerAttr(t *testing.T) {
+	v := InnerAttr{}
+	if err := Unmarshal([]byte(InnerAttrXML), &v); err != nil {
+		t.Fatalf("inner attr: Unmarshal failed: got %v", err)
+	}
+
+	want := InnerAttr{
+		Data: 42,
+	}
+	if v != want {
+		t.Fatalf("inner attr: Unmarshal:\nhave: %#+v\nwant: %#+v", v, want)
+	}
+}
